@@ -14,4 +14,7 @@ public class Speaker
 
     [StringLength(1000)]
     public string? Website { get; init; }
+
+    public ICollection<Session> Sessions { get; init; } =
+    new HashSet<Session>();
 }

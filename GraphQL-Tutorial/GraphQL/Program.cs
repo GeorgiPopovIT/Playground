@@ -2,10 +2,12 @@ using GraphQLTutorial.GraphQL.Data;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
 
 builder.Services
     .AddDbContext<ApplicationDbContext>(
-        options => options.UseNpgsql("Host=localhost;Port=5432;Database=ConferencePlanner;Username=gorges;Password=123456"))
+        options => options.UseNpgsql(connectionString)) 
     .AddGraphQLServer()
     .AddGraphQLTypes();
 

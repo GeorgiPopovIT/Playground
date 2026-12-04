@@ -2,9 +2,9 @@
 using GreenDonut.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace GraphQLTutorial.GraphQL;
+namespace GraphQLTutorial.GraphQL.Speakers;
 
-public static class DataLoaders
+public static class SpeakerDataLoaders
 {
     [DataLoader]
     public static async Task<IReadOnlyDictionary<int, Speaker>> SpeakerByIdAsync(
@@ -13,13 +13,13 @@ public static class DataLoaders
         ISelectorBuilder selector,
         CancellationToken cancellationToken)
     {
-        var speakers = await dbContext.Speakers
+        var speakers = dbContext.Speakers
             .AsNoTracking()
-            .Where(s => ids.Contains(s.Id))
-            .Select(s => s.Id, selector)
-            .ToDictionaryAsync(s => s.Id, cancellationToken);
+            .Where(s => ids.Contains(s.Id));
+        speakers = speakers.Select(s => s.Id, selector);
+        var speakersDict = await speakers.ToDictionaryAsync(s => s.Id, cancellationToken);
 
-        return speakers;
+        return speakersDict;
     }
 
     [DataLoader]

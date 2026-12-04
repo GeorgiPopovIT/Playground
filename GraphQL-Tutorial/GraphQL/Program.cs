@@ -9,7 +9,9 @@ builder.Services
     .AddDbContext<ApplicationDbContext>(
         options => options.UseNpgsql(connectionString)) 
     .AddGraphQLServer()
-    .AddGraphQLTypes();
+    .AddGraphQLTypes()
+    .AddGlobalObjectIdentification()
+    .AddMutationConventions();
 
 
 var app = builder.Build();

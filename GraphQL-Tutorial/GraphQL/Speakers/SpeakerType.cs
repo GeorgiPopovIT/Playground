@@ -2,7 +2,7 @@
 using GreenDonut.Data;
 using HotChocolate.Execution;
 
-namespace GraphQLTutorial.GraphQL.Types;
+namespace GraphQLTutorial.GraphQL.Speakers;
 
 [ObjectType<Speaker>]
 public static partial class SpeakerType

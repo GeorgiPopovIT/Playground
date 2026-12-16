@@ -8,12 +8,19 @@ namespace GraphQLTutorial.GraphQL.Tracks;
 [QueryType]
 public static partial class TrackQueries
 {
-    public static async Task<IEnumerable<Track>> GetTracksAsync(
-        ApplicationDbContext dbContext,
-        CancellationToken cancellationToken)
+
+    [UsePaging]
+    public static IQueryable<Track> GetTracks(ApplicationDbContext dbContext)
     {
-        return await dbContext.Tracks.AsNoTracking().ToListAsync(cancellationToken);
+        return dbContext.Tracks.AsNoTracking().OrderBy(t => t.Name).ThenBy(t => t.Id);
     }
+
+    //public static async Task<IEnumerable<Track>> GetTracksAsync(
+    //    ApplicationDbContext dbContext,
+    //    CancellationToken cancellationToken)
+    //{
+    //    return await dbContext.Tracks.AsNoTracking().ToListAsync(cancellationToken);
+    //}
 
     [NodeResolver]
     public static async Task<Track?> GetTrackByIdAsync(

@@ -7,11 +7,15 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services
     .AddDbContext<ApplicationDbContext>(
-        options => options.UseNpgsql(connectionString)) 
+        options => options.UseNpgsql(connectionString))
     .AddGraphQLServer()
     .AddGraphQLTypes()
     .AddGlobalObjectIdentification()
-    .AddMutationConventions();
+    .AddMutationConventions()
+    .AddPagingArguments()
+    .AddFiltering()
+    .AddSorting()
+    .AddDbContextCursorPagingProvider();
 
 
 var app = builder.Build();

@@ -8,15 +8,20 @@ namespace GraphQLTutorial.GraphQL;
 
 public class Queries
 {
-    [Query]
-    public static async Task<IEnumerable<Speaker>> GetSpeakersAsync(
-         ApplicationDbContext dbContext,
-         CancellationToken cancellationToken)
+    [UsePaging]
+    public static IQueryable<Speaker> GetSpeakers(ApplicationDbContext dbContext)
     {
-        var speakers = await dbContext.Speakers.AsNoTracking().ToListAsync(cancellationToken);
-
-        return speakers;
+        return dbContext.Speakers.AsNoTracking().OrderBy(s => s.Name).ThenBy(s => s.Id);
     }
+    //[Query]
+    //public static async Task<IEnumerable<Speaker>> GetSpeakersAsync(
+    //     ApplicationDbContext dbContext,
+    //     CancellationToken cancellationToken)
+    //{
+    //    var speakers = await dbContext.Speakers.AsNoTracking().ToListAsync(cancellationToken);
+
+    //    return speakers;
+    //}
 
     [NodeResolver]
     public static async Task<Speaker> GetSpeakerByIdAsync(

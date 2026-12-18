@@ -1,5 +1,6 @@
 using GraphQLTutorial.GraphQL.Data;
 using Microsoft.EntityFrameworkCore;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -15,11 +16,13 @@ builder.Services
     .AddPagingArguments()
     .AddFiltering()
     .AddSorting()
+    .AddRedisSubscriptions(_ => ConnectionMultiplexer.Connect("127.0.0.1:6379"))
     .AddDbContextCursorPagingProvider();
 
 
 var app = builder.Build();
 
 app.MapGraphQL();
+app.UseWebSockets();
 
 await app.RunWithGraphQLCommandsAsync(args);

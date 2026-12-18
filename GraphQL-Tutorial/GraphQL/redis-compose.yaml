@@ -1,0 +1,17 @@
+
+services:
+  graphql-workshop-redis:
+    container_name: graphql-workshop-redis
+    image: redis:8-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - type: volume
+        source: redis-data
+        target: /data
+
+volumes:
+  redis-data:
+

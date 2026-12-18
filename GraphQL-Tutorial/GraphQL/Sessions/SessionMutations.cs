@@ -1,4 +1,5 @@
 ﻿using GraphQLTutorial.GraphQL.Data;
+using HotChocolate.Subscriptions;
 
 namespace GraphQLTutorial.GraphQL.Sessions;
 
@@ -47,23 +48,33 @@ public static partial class SessionMutations
     [Error<EndTimeInvalidException>]
     [Error<SessionNotFoundException>]
     public static async Task<Session> ScheduleSessionAsync(
-    ScheduleSessionInput input,
-    ApplicationDbContext dbContext,
-    CancellationToken cancellationToken)
+     ScheduleSessionInput input,
+     ApplicationDbContext dbContext,
+     ITopicEventSender eventSender,
+     CancellationToken cancellationToken)
     {
         if (input.EndTime < input.StartTime)
         {
             throw new EndTimeInvalidException();
         }
 
-        var session = await dbContext.Sessions.FindAsync([input.SessionId], cancellationToken)
-            ?? throw new SessionNotFoundException();
+        var session = await dbContext.Sessions.FindAsync([input.SessionId], cancellationToken);
+
+        if (session is null)
+        {
+            throw new SessionNotFoundException();
+        }
 
         session.TrackId = input.TrackId;
         session.StartTime = input.StartTime;
         session.EndTime = input.EndTime;
 
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        await eventSender.SendAsync(
+            nameof(SessionSubscriptions.OnSessionScheduledAsync),
+            session.Id,
+            cancellationToken);
 
         return session;
     }
